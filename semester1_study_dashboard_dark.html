@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semester 1 Study Space</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#101522;--panel:#192235;--panel2:#202c41;--ink:#e7edf8;
+  --muted:#9aa9c0;--line:#2b3850;--blue:#89a4ff;--blue2:#334b86;
+  --green:#65d2a6;--amber:#f0c574;--red:#f08d98;
+  --shadow:0 10px 30px rgba(0,0,0,.22);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1200px;margin:auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+h1{font-size:clamp(25px,4vw,34px);margin:0}
+.sub{color:var(--muted);margin:4px 0 0}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}
+nav button,.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+nav button.active,.btn.primary{background:var(--blue2);border-color:var(--blue);color:white}
+button:hover{filter:brightness(1.12)}
+.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.stats{font-size:28px;font-weight:750;margin-top:6px}
+.muted{color:var(--muted)}
+.small{font-size:13px;color:var(--muted)}
+h2{font-size:21px;margin:0 0 12px}
+h3{font-size:16px;margin:0 0 8px}
+section.page{display:none}
+section.page.active{display:block}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:11px 12px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px}
+textarea{min-height:110px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#8796ad}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.subject-card{display:flex;flex-direction:column;gap:8px}
+.progress{height:8px;background:#303c52;border-radius:20px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--blue);width:0}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:12px;color:var(--muted)}
+.module-row,.file-item,.resource-item,.log-item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--line);border-radius:11px;margin-top:9px;background:rgba(255,255,255,.015)}
+.module-row>div:first-child,.file-meta,.resource-meta{min-width:0;flex:1}
+.file-name{overflow-wrap:anywhere}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.danger{color:var(--red)}
+.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;margin-top:10px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.note{font-size:13px;color:var(--muted);background:var(--panel2);padding:11px;border-radius:9px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{padding:7px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+@media(max-width:650px){.app{padding:14px}header{align-items:flex-start;flex-direction:column}.module-row,.file-item,.resource-item{align-items:flex-start;flex-direction:column}table{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div><h1>🌙 Semester 1 Study Space</h1><p class="sub">A calm place to track, organise and revise.</p></div>
+  <span class="pill">MACE · Mechanical Engineering · S1</span>
+</header>
+<nav id="nav">
+  <button class="active" data-page="overview">Overview</button>
+  <button data-page="tracker">Module tracker</button>
+  <button data-page="notes">Revision notes</button>
+  <button data-page="vault">Notes Vault</button>
+  <button data-page="resources">Resources & PYQs</button>
+  <button data-page="log">Study log</button>
+  <button data-page="exams">Exam timetable</button>
+</nav>
+
+<section id="overview" class="page active">
+  <div class="grid" id="stats"></div>
+  <div class="panel" style="margin-top:16px"><h2>📌 Your subjects</h2><div class="grid" id="subjectCards"></div></div>
+  <div class="panel" style="margin-top:16px"><h2>Next written exams</h2><div id="nextExams"></div></div>
+</section>
+
+<section id="tracker" class="page">
+  <div class="panel">
+    <h2>Module tracker</h2>
+    <p class="muted">Track syllabus coverage, not how well you remember it. You can update the status whenever you need.</p>
+    <label for="trackerSubject">Choose subject</label><select id="trackerSubject"></select>
+    <div id="moduleList"></div>
+  </div>
+</section>
+
+<section id="notes" class="page">
+  <div class="panel">
+    <h2>✍️ My revision notes</h2>
+    <p class="muted">Make balanced, exam-focused notes while studying: concepts, formulas, diagrams and likely questions.</p>
+    <div class="form-grid">
+      <div><label>Subject</label><select id="noteSubject"></select></div>
+      <div><label>Module</label><select id="noteModule"></select></div>
+    </div>
+    <label>Note title</label><input id="noteTitle" placeholder="e.g. Important definitions and derivations">
+    <label>Key concepts</label><textarea id="noteConcepts" placeholder="Write short explanations and definitions..."></textarea>
+    <label>Formulas / equations</label><textarea id="noteFormulas" placeholder="Add formulas and what each symbol means..."></textarea>
+    <label>Diagrams to practise</label><textarea id="noteDiagrams" placeholder="List figures, labels and page references..."></textarea>
+    <label>Important / model questions</label><textarea id="noteQuestions" placeholder="Add likely exam questions..."></textarea>
+    <div class="actions" style="margin-top:12px"><button class="btn primary" id="saveNote">Save revision note</button><button class="btn" id="clearNote">Clear fields</button></div>
+    <hr><h3>Saved note for this module</h3><div id="savedNote" class="empty">No note saved for this module yet.</div>
+  </div>
+</section>
+
+<section id="vault" class="page">
+  <div class="panel">
+    <h2>📚 Notes Vault</h2>
+    <p class="muted">Upload PDFs, photos, screenshots and documents. Files are stored in this browser on this device.</p>
+    <div class="form-grid">
+      <div><label>Subject</label><select id="vaultSubject"></select></div>
+      <div><label>Module</label><select id="vaultModule"></select></div>
+    </div>
+    <label for="noteUpload">Choose files</label>
+    <input type="file" id="noteUpload" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.ppt,.pptx">
+    <p class="note">Tip: Keep important originals backed up elsewhere. Browser storage does not automatically sync to your phone or another computer.</p>
+    <hr><h3>Files for selected subject and module</h3><div id="fileList" class="empty">Loading your files…</div>
+  </div>
+</section>
+
+<section id="resources" class="page">
+  <div class="panel">
+    <h2>🔗 Study resources</h2>
+    <p class="muted">Add useful class notes, websites, videos and reference links. Your MACE notes link is included below.</p>
+    <div class="resource-item"><div class="resource-meta"><strong>MACE 2024 Scheme – Mechanical notes</strong><div class="small">Subject notes and study resources</div></div><a href="https://macenotes2024.blogspot.com/p/mech.html" target="_blank" rel="noopener">Open link ↗</a></div>
+    <div class="resource-item"><div class="resource-meta"><strong>Google Drive resource</strong><div class="small">Shared link supplied earlier; may require access permission</div></div><a href="https://share.google/O91LmknOaGehNr1Uy" target="_blank" rel="noopener">Open link ↗</a></div>
+    <hr><h3>Add a resource</h3>
+    <label>Resource title</label><input id="resourceTitle" placeholder="e.g. Maths Module 2 notes">
+    <label>URL</label><input id="resourceUrl" type="url" placeholder="https://...">
+    <label>Subject</label><select id="resourceSubject"></select>
+    <div class="actions" style="margin-top:12px"><button class="btn primary" id="addResource">Add resource</button></div>
+    <div id="customResources"></div>
+    <hr><h3>Previous-year question papers (PYQs)</h3>
+    <p class="note">Only add a paper here when its course, scheme and exam year are verified. A model question paper is not the same as an actual previous-year exam paper.</p>
+    <div class="form-grid">
+      <div><label>Paper title</label><input id="pyqTitle" placeholder="e.g. Maths S1 – Dec 2025"></div>
+      <div><label>Paper link</label><input id="pyqUrl" type="url" placeholder="https://..."></div>
+    </div>
+    <label>Course / subject</label><select id="pyqSubject"></select>
+    <div class="actions" style="margin-top:12px"><button class="btn primary" id="addPyq">Add verified paper</button></div>
+    <div id="pyqList"></div>
+  </div>
+</section>
+
+<section id="log" class="page">
+  <div class="panel">
+    <h2>⏱ Study log</h2>
+    <div class="form-grid">
+      <div><label>Date</label><input type="date" id="logDate"></div>
+      <div><label>Subject</label><select id="logSubject"></select></div>
+      <div><label>Hours studied</label><input type="number" id="logHours" min="0" max="24" step="0.25" placeholder="e.g. 1.5"></div>
+    </div>
+    <label>What did you work on?</label><textarea id="logWork" placeholder="Topics covered, problems solved, doubts..."></textarea>
+    <button class="btn primary" id="addLog" style="margin-top:12px">Save study session</button>
+    <hr><h3>Recent sessions</h3><div id="logList"></div>
+  </div>
+</section>
+
+<section id="exams" class="page">
+  <div class="panel">
+    <h2>🗓 Exam timetable</h2>
+    <p class="muted">Written examinations · 9:30 AM start unless noted.</p>
+    <div id="examList"></div>
+    <p class="note">Practical examination window previously announced: 11–18 December 2026. Check the college notice for your individual practical date and time.</p>
+  </div>
+</section>
+<footer class="small" style="text-align:center;padding:24px 0">Your progress is saved in this browser. Export a backup regularly.</footer>
+</div>
+
+<script>
+const subjects = [
+ {id:"maths",name:"Mathematics",code:"B24MA1T01",count:5,status:["Studied once","Partially studied","Studied once","Partially studied","Not started"]},
+ {id:"python",name:"Programming (Python)",code:"B24ES1T01A/B",count:5,status:["Studied once","Studied once","Studied once","Studied once","Not started"]},
+ {id:"dt",name:"Design Thinking",code:"B24MC1T02",count:5,status:Array(5).fill("Studied once")},
+ {id:"fee",name:"Fundamentals of Electrical Engineering",code:"B24ES1T07",count:5,status:["Studied once","Partially studied","Studied once","Not updated","Not updated"]},
+ {id:"life",name:"Life Skills",code:"B24MC1T01",count:5,status:Array(5).fill("Studied once")},
+ {id:"bcme",name:"Basic Civil & Mechanical",code:"B24ES1T05B",count:6,status:["Studied once","Not updated","Studied once","Studied once","Partially studied","Partially studied"]},
+ {id:"eg",name:"Engineering Graphics",code:"B24ME1T01",count:5,status:["Studied once","Studied once","Studied once","Studied once","Partially studied"]}
+];
+const statuses=["Not started","Not updated","Partially studied","Studied once","Revision needed","Confident"];
+const exams=[
+ ["2026-12-28","Mathematics","B24MA1T01","9:30 AM – 12:30 PM"],
+ ["2026-12-30","Design Thinking","B24MC1T02","9:30 AM – 11:30 AM"],
+ ["2027-01-01","Programming Techniques","B24ES1T01A/B","9:30 AM – 12:30 PM"],
+ ["2027-01-04","Fundamentals of Electrical Engineering","B24ES1T07","9:30 AM – 12:30 PM"],
+ ["2027-01-06","Life Skills","B24MC1T01","9:30 AM – 11:30 AM"],
+ ["2027-01-08","Basic Civil & Mechanical Engineering","B24ES1T05B","9:30 AM – 12:30 PM"],
+ ["2027-01-12","Engineering Graphics","B24ME1T01","9:30 AM – 12:30 PM"]
+];
+const KEY="s1studyspace";
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){data={};}
+data.modules=data.modules||{};
+data.notes=data.notes||{};
+data.logs=data.logs||[];
+data.resources=data.resources||[];
+data.pyqs=data.pyqs||[];
+subjects.forEach(s=>{data.modules[s.id]=data.modules[s.id]||{};for(let i=1;i<=s.count;i++){if(!data.modules[s.id][i])data.modules[s.id][i]=s.status[i-1]||"Not updated";}});
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fillSelect(id,includeAll=false){const el=document.getElementById(id);if(!el)return;el.innerHTML=subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");}
+["trackerSubject","noteSubject","vaultSubject","resourceSubject","pyqSubject","logSubject"].forEach(id=>fillSelect(id));
+function moduleOptions(id){document.getElementById(id).innerHTML=Array.from({length:6},(_,i)=>`<option value="${i+1}">Module ${i+1}</option>`).join("");}
+moduleOptions("noteModule");moduleOptions("vaultModule");
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("section.page").forEach(x=>x.classList.toggle("active",x.id===b.dataset.page));if(b.dataset.page==="vault")displayFiles();}));
+function subject(id){return subjects.find(s=>s.id===id);}
+function renderOverview(){
+ let total=subjects.reduce((n,s)=>n+s.count,0),studied=0,done=0;
+ subjects.forEach(s=>Object.values(data.modules[s.id]).forEach(v=>{if(["Studied once","Revision needed","Confident"].includes(v))studied++;if(v==="Confident")done++;}));
+ document.getElementById("stats").innerHTML=`<div class="card"><div class="muted">Modules tracked</div><div class="stats">${total}</div></div><div class="card"><div class="muted">Studied at least once</div><div class="stats">${studied}</div></div><div class="card"><div class="muted">Marked confident</div><div class="stats">${done}</div></div><div class="card"><div class="muted">Study sessions logged</div><div class="stats">${data.logs.length}</div></div>`;
+ document.getElementById("subjectCards").innerHTML=subjects.map(s=>{let n=Object.values(data.modules[s.id]).filter(v=>["Studied once","Revision needed","Confident"].includes(v)).length;return `<div class="card subject-card"><strong>${esc(s.name)}</strong><span class="small">${s.code}</span><div class="progress"><span style="width:${n/s.count*100}%"></span></div><span class="small">${n} of ${s.count} modules studied at least once</span></div>`}).join("");
+ document.getElementById("nextExams").innerHTML=exams.map(e=>`<div class="module-row"><div><strong>${e[1]}</strong><div class="small">${e[2]} · ${e[3]}</div></div><span class="tag">${new Date(e[0]+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</span></div>`).join("");
+}
+function renderTracker(){let id=document.getElementById("trackerSubject").value||subjects[0].id,s=subject(id);document.getElementById("moduleList").innerHTML=Array.from({length:s.count},(_,i)=>{let m=i+1,v=data.modules[id][m];return `<div class="module-row"><div><strong>Module ${m}</strong><div class="small">${esc(v)}</div></div><select data-module="${m}" aria-label="Status for module ${m}">${statuses.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("")}</select></div>`}).join("");document.querySelectorAll("#moduleList select").forEach(el=>el.addEventListener("change",()=>{data.modules[id][el.dataset.module]=el.value;save();renderTracker();renderOverview();}));}
+document.getElementById("trackerSubject").addEventListener("change",renderTracker);
+function noteKey(){return document.getElementById("noteSubject").value+"_"+document.getElementById("noteModule").value;}
+function loadNote(){let n=data.notes[noteKey()]||{};["Title","Concepts","Formulas","Diagrams","Questions"].forEach((x,i)=>document.getElementById("note"+x).value=n[["title","concepts","formulas","diagrams","questions"][i]]||"");document.getElementById("savedNote").innerHTML=n.updated?`<div class="note">Saved ${new Date(n.updated).toLocaleString()}</div><p><strong>${esc(n.title||"Untitled note")}</strong></p>`:`No note saved for this module yet.`;}
+["noteSubject","noteModule"].forEach(id=>document.getElementById(id).addEventListener("change",loadNote));
+document.getElementById("saveNote").addEventListener("click",()=>{data.notes[noteKey()]={title:noteTitle.value,concepts:noteConcepts.value,formulas:noteFormulas.value,diagrams:noteDiagrams.value,questions:noteQuestions.value,updated:new Date().toISOString()};save();loadNote();alert("Revision note saved.");});
+document.getElementById("clearNote").addEventListener("click",()=>{["noteTitle","noteConcepts","noteFormulas","noteDiagrams","noteQuestions"].forEach(id=>document.getElementById(id).value="");});
+function renderLogs(){document.getElementById("logList").innerHTML=data.logs.length?data.logs.slice().reverse().map((l,i)=>`<div class="log-item"><div><strong>${esc(l.subject)}</strong><div class="small">${esc(l.date)} · ${esc(l.hours)} hours</div><div>${esc(l.work)}</div></div><button class="btn danger" data-log="${data.logs.length-1-i}">Delete</button></div>`).join(""):`<div class="empty">No study sessions logged yet.</div>`;document.querySelectorAll("[data-log]").forEach(b=>b.onclick=()=>{data.logs.splice(Number(b.dataset.log),1);save();renderLogs();renderOverview();});}
+document.getElementById("logDate").value=new Date().toISOString().slice(0,10);
+document.getElementById("addLog").onclick=()=>{let hours=Number(logHours.value);if(!logDate.value||!hours||hours<=0){alert("Enter a date and a study duration greater than zero.");return;}data.logs.push({date:logDate.value,subject:subject(logSubject.value).name,hours,work:logWork.value});save();logHours.value="";logWork.value="";renderLogs();renderOverview();};
+function renderExams(){document.getElementById("examList").innerHTML=exams.map(e=>`<div class="module-row"><div><strong>${esc(e[1])}</strong><div class="small">${e[2]} · ${e[3]}</div></div><span class="tag">${new Date(e[0]+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}</span></div>`).join("");}
+function renderResources(){document.getElementById("customResources").innerHTML=data.resources.length?data.resources.map((r,i)=>`<div class="resource-item"><div class="resource-meta"><strong>${esc(r.title)}</strong><div class="small">${esc(r.subject)}</div><a href="${esc(r.url)}" target="_blank" rel="noopener">Open resource ↗</a></div><button class="btn danger" data-resource="${i}">Remove</button></div>`).join(""):"<div class='empty'>No extra resources added yet.</div>";document.querySelectorAll("[data-resource]").forEach(b=>b.onclick=()=>{data.resources.splice(Number(b.dataset.resource),1);save();renderResources();});document.getElementById("pyqList").innerHTML=data.pyqs.length?data.pyqs.map((p,i)=>`<div class="resource-item"><div class="resource-meta"><strong>${esc(p.title)}</strong><div class="small">${esc(p.subject)}</div><a href="${esc(p.url)}" target="_blank" rel="noopener">Open paper ↗</a></div><button class="btn danger" data-pyq="${i}">Remove</button></div>`).join(""):"<div class='empty'>No verified papers added yet.</div>";document.querySelectorAll("[data-pyq]").forEach(b=>b.onclick=()=>{data.pyqs.splice(Number(b.dataset.pyq),1);save();renderResources();});}
+document.getElementById("addResource").onclick=()=>{let title=resourceTitle.value.trim(),url=resourceUrl.value.trim();if(!title||!url||!/^https?:\/\//i.test(url)){alert("Enter a title and a valid http(s) link.");return;}data.resources.push({title,url,subject:subject(resourceSubject.value).name});save();resourceTitle.value="";resourceUrl.value="";renderResources();};
+document.getElementById("addPyq").onclick=()=>{let title=pyqTitle.value.trim(),url=pyqUrl.value.trim();if(!title||!url||!/^https?:\/\//i.test(url)){alert("Enter a paper title and a valid http(s) link.");return;}data.pyqs.push({title,url,subject:subject(pyqSubject.value).name});save();pyqTitle.value="";pyqUrl.value="";renderResources();};
+
+let db=null;
+function openDB(){return new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(new Error("IndexedDB is not supported in this browser."));return;}let req=indexedDB.open("S1StudyNotesVault",1);req.onupgradeneeded=e=>{let d=e.target.result;if(!d.objectStoreNames.contains("files"))d.createObjectStore("files",{keyPath:"id",autoIncrement:true});};req.onsuccess=e=>{db=e.target.result;resolve(db);};req.onerror=()=>reject(req.error);});}
+function fileTransaction(mode){return db.transaction("files",mode).objectStore("files");}
+async function displayFiles(){let box=document.getElementById("fileList");if(!db){box.textContent="Opening local file storage…";return;}let req=fileTransaction("readonly").getAll();req.onsuccess=()=>{let sid=vaultSubject.value,mid=Number(vaultModule.value),items=req.result.filter(x=>x.subjectId===sid&&x.module===mid);box.className=items.length?"":"empty";box.innerHTML=items.length?items.map(f=>`<div class="file-item"><div class="file-meta"><strong class="file-name">📄 ${esc(f.name)}</strong><div class="small">${esc(f.type||"File")} · ${(f.size/1024/1024).toFixed(2)} MB · ${new Date(f.added).toLocaleDateString()}</div></div><div class="actions"><button class="btn" data-open="${f.id}">Open</button><button class="btn danger" data-delete="${f.id}">Delete</button></div></div>`).join(""):"No files uploaded for this subject and module yet.";box.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openStoredFile(Number(b.dataset.open)));box.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteStoredFile(Number(b.dataset.delete)));};}
+function openStoredFile(id){let req=fileTransaction("readonly").get(id);req.onsuccess=()=>{let f=req.result;if(!f)return;let url=URL.createObjectURL(f.blob),a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);};}
+function deleteStoredFile(id){if(!confirm("Delete this uploaded file from this browser?"))return;let req=fileTransaction("readwrite").delete(id);req.onsuccess=displayFiles;}
+document.getElementById("noteUpload").addEventListener("change",async e=>{if(!db){alert("File storage is still opening. Try again in a moment.");return;}let files=[...e.target.files],sid=vaultSubject.value,mid=Number(vaultModule.value);for(let f of files){if(f.size>30*1024*1024){alert(f.name+" is larger than 30 MB and was skipped.");continue;}let record={name:f.name,type:f.type,size:f.size,subjectId:sid,module:mid,blob:f,added:new Date().toISOString()};await new Promise((resolve,reject)=>{let r=fileTransaction("readwrite").add(record);r.onsuccess=resolve;r.onerror=reject;});}e.target.value="";displayFiles();});
+["vaultSubject","vaultModule"].forEach(id=>document.getElementById(id).addEventListener("change",displayFiles));
+function exportBackup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="semester1-study-backup.json";a.click();URL.revokeObjectURL(url);}
+const backupBtn=document.createElement("button");backupBtn.className="btn";backupBtn.textContent="Export progress backup";backupBtn.onclick=exportBackup;document.querySelector("header").appendChild(backupBtn);
+renderOverview();renderTracker();loadNote();renderLogs();renderExams();renderResources();
+openDB().then(displayFiles).catch(err=>{document.getElementById("fileList").textContent="Could not open browser file storage: "+err.message;});
+</script>
+</body>
+</html>
